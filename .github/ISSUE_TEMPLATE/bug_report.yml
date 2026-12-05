@@ -1,22 +1,22 @@
-name: Bug Report (Simulasi / Setup / ROS 2)
-description: Laporkan kendala build, RViz2, Gazebo Harmonic, WSLg, atau jembatan MAVLink SITL.
+name: Bug Report
+description: Report a build, RViz2, Gazebo Harmonic, WSLg, or MAVLink SITL bridge failure.
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: dropdown
     id: platform
     attributes:
-      label: Lingkungan yang Dipakai
+      label: Host Environment
       options:
         - Windows 11 + WSL2 Ubuntu 22.04 (WSLg)
         - Native Ubuntu 22.04 (ROS 2 Humble)
-        - Dual / SITL Mission Planner + ROS 2
+        - ArduPilot SITL + Mission Planner Bridge
     validations:
       required: true
   - type: textarea
-    id: steps
+    id: details
     attributes:
-      label: Langkah Reproduksi & Log Error
-      description: Tempelkan perintah yang dijalankan serta pesan error dari terminal/RViz2/`~/.gz/rendering/ogre2.log`.
+      label: Reproduction Steps & Error Logs
+      description: Paste the exact command run plus terminal errors, RViz logs, or `~/.gz/rendering/ogre2.log` output.
     validations:
       required: true

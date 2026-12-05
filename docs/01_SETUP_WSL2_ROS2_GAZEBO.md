@@ -1,67 +1,62 @@
-# Bagian 1 — Setup Lengkap WSL2/Ubuntu, WSLg OpenGL, ROS 2 Humble & Gazebo Harmonic
+# 01 — Setup: WSL2, WSLg GPU Acceleration, ROS 2 Humble & Gazebo Harmonic
 
-Panduan ini menjelaskan instalasi bersih dari nol hingga workspace ROS 2 siap dijalankan di **Windows 11 + WSL2 (`Ubuntu 22.04 LTS`)** maupun **Native Ubuntu 22.04**.
+Exact environment requirements and installation steps for **Windows 11 + WSL2 (`Ubuntu 22.04`)** and **Native Ubuntu 22.04**.
 
 ---
 
-## 1. Prasyarat Sistem
+## 1. Software Stack
 
-| Komponen | Versi Disarankan | Keterangan |
+| Component | Target Version | Notes |
 | :--- | :--- | :--- |
-| **OS Host** | Windows 11 (`WSL2` + `WSLg` aktif) atau Ubuntu `22.04 LTS` | WSL2 harus sudah mendukung GUI Linux (*WSLg*) |
-| **ROS 2** | **Humble Hawksbill** | Paket `ros-humble-desktop` + `ros-humble-ros-gzharmonic` |
-| **Simulator 3D** | **Gazebo Harmonic (`gz-sim 8`)** | Jangan memakai Gazebo Fortress (`ign-gazebo6`) agar plugin `CameraTrack` & `JointPositionController` sesuai |
-| **Python Windows** *(opsional untuk GUI RC/SITL)* | Python `3.10+` | Library: `pygame`, `pymavlink`, `pyserial`, `numpy`, `pillow` |
+| **OS** | Ubuntu `22.04 LTS` (Native or WSL2 + WSLg) | Requires XWayland (`QT_QPA_PLATFORM=xcb`) on WSLg |
+| **ROS 2** | **Humble Hawksbill** | `ros-humble-desktop`, `ros-humble-xacro`, `ros-humble-rqt-plot` |
+| **Gazebo** | **Harmonic (`gz-sim 8`)** | Install `gz-harmonic` + `ros-humble-ros-gzharmonic` (do not mix Ignition Fortress) |
+| **Windows Python** *(Optional for UI/Relays)* | Python `3.10+` | `pygame`, `pymavlink`, `pyserial`, `matplotlib`, `pandas` |
 
 ---
 
-## 2. Langkah Setup WSL2 & Verifikasi Akselerasi GPU (`WSLg`)
+## 2. Verify WSLg GPU OpenGL Support
 
-Di PowerShell Windows:
-
-```powershell
-# 1. Pastikan distro Ubuntu 22.04 berjalan di WSL2
-wsl --list --verbose
-
-# 2. Masuk ke Ubuntu WSL
-wsl -d Ubuntu
-```
-
-Di dalam terminal Ubuntu (`WSL`), instal paket grafis utilitas dan pastikan **Direct Rendering (`D3D12` / GPU)** aktif agar Gazebo Ogre2 & RViz2 tidak patah-patah:
+Inside WSL Ubuntu, install `mesa-utils` and verify hardware-accelerated D3D12 rendering:
 
 ```bash
 sudo apt update && sudo apt install -y mesa-utils
 glxinfo -B | grep -E "OpenGL renderer|direct rendering|OpenGL version"
 ```
 
-Keluaran yang sehat:
+Expected output:
 ```text
 direct rendering: Yes
-OpenGL renderer string: D3D12 (Intel(R) UHD Graphics / NVIDIA ...)
+OpenGL renderer string: D3D12 (...)
 OpenGL version string: 4.1 (Compatibility Profile) ...
 ```
 
-> **Catatan Penting WSLg:** Saat menjalankan `rviz2` dan `gz sim`, selalu ekspor `QT_QPA_PLATFORM=xcb` agar jendela Qt berjalan stabil lewat lapisan XWayland WSLg dan bebas glitch *compositor*.
+Force XWayland for Qt windows (`rviz2` and `gz sim` GUI) to prevent Wayland subsurface glitches:
+
+```bash
+export DISPLAY=${DISPLAY:-:0}
+export WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0}
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/mnt/wslg/runtime-dir}
+export QT_QPA_PLATFORM=xcb
+```
 
 ---
 
-## 3. Instalasi Otomatis ROS 2 Humble + Gazebo Harmonic (`scripts/install_ros2_gz_wsl.sh`)
+## 3. Install ROS 2 Humble & Gazebo Harmonic
 
-Skrip [`scripts/install_ros2_gz_wsl.sh`](../scripts/install_ros2_gz_wsl.sh) sudah menyiapkan langkah instalasi lengkap beserta *keyring* resmi ROS 2 & OSRF Gazebo.
-
-> **Penting jika menyalin repo di Windows (`/mnt/c/...`):** File `.sh` yang diedit di Windows dapat membawa akhiran baris CRLF (`\r\n`). Selalu bersihkan dengan `sed -i 's/\r$//'` sebelum mengeksekusi.
+Run [`scripts/install_ros2_gz_wsl.sh`](../scripts/install_ros2_gz_wsl.sh). Always strip Windows CRLF line endings when executing scripts stored under `/mnt/c/`:
 
 ```bash
-# Dari terminal Ubuntu WSL:
-cd /mnt/c/path/ke/repo
+cd /mnt/c/<repo-path>
 sed -i 's/\r$//' scripts/*.sh
 sudo bash scripts/install_ros2_gz_wsl.sh
 ```
 
-**Kenapa memakai `http://packages.ros.org/ros2/ubuntu` di skrip?**  
-Di beberapa jaringan kampus/proxy, server `https://packages.ros.org` dapat gagal verifikasi sertifikat SAN. Menggunakan `http://` yang tetap diverifikasi GPG *keyring* `ros-archive-keyring.gpg` jauh lebih andal.
+> **Known APT / Bash Pitfalls Handled by the Script:**
+> - Uses `http://packages.ros.org/ros2/ubuntu` signed with `ros-archive-keyring.gpg` (avoids HTTPS SAN failures behind some institutional proxies).
+> - Do not enable `set -u` before running `source /opt/ros/humble/setup.bash`, because ROS setup scripts read unset `AMENT_*` environment variables.
 
-Verifikasi hasil instalasi:
+Verify binaries:
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -71,29 +66,27 @@ gz sim --versions
 
 ---
 
-## 4. Setup Workspace `colcon build` & Python Dependencies
+## 4. Build the ROS 2 Workspace
 
-### A. Di sisi Ubuntu / WSL2
+### Ubuntu / WSL2
 
-Disarankan membuat workspace build terpisah di filesystem Linux (`~/vtail_ros2_ws`) dengan *symlink* ke folder `ros2_ws/src` agar kecepatan kompilasi C++ jauh lebih cepat dibanding kompilasi langsung di `/mnt/c/`:
+Keep `build/`, `install/`, and `log/` inside the Linux filesystem (`~/vtail_ros2_ws`) with a symlink to `/mnt/c/<repo>/ros2_ws/src` for fast C++ compilation:
 
 ```bash
 mkdir -p ~/vtail_ros2_ws
-ln -sfn /mnt/c/path/ke/repo/ros2_ws/src ~/vtail_ros2_ws/src
+ln -sfn /mnt/c/<repo-path>/ros2_ws/src ~/vtail_ros2_ws/src
 cd ~/vtail_ros2_ws
-
-# Jangan aktifkan `set -u` saat source setup.bash (karena AMENT_* bisa unbound)
 source /opt/ros/humble/setup.bash
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 ```
 
-Jika menggunakan **Mode Live SITL + Mission Planner**, pasang `pymavlink` di Python Ubuntu WSL:
+If running the MAVLink SITL visualizer (`scenario:=sitl_mavlink`):
 
 ```bash
 pip3 install pymavlink pyserial
 ```
 
-### B. Di sisi Windows *(untuk Remote RC GUI & Mission Planner Relay)*
+### Windows Host Dependencies (for RC UI & Mission Planner Relay)
 
 ```powershell
 pip install pygame pymavlink pyserial matplotlib pandas
@@ -101,17 +94,12 @@ pip install pygame pymavlink pyserial matplotlib pandas
 
 ---
 
-## 5. Checklist Uji Cepat Setelah Instalasi
-
-Jalankan dua perintah singkat berikut di Ubuntu WSL untuk memastikan package ROS 2 terbaca dan file URDF Xacro tervalidasi:
+## 5. Sanity Verification
 
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/vtail_ros2_ws/install/setup.bash
-
-ros2 pkg list | grep vtail
-xacro $(ros2 pkg prefix vtail_description)/share/vtail_description/urdf/vtail_uav.urdf.xacro > /tmp/check_vtail.urdf
-check_urdf /tmp/check_vtail.urdf
+bash scripts/run_ci_checks.sh
 ```
 
-Lanjut ke **[Bagian 2 — Memahami Alur Kerja ROS 2 & Konfigurasi RViz2 UAV](02_ALUR_SIMULASI_ROS2_RVIZ2.md)**.
+Should print `BASH_SYNTAX_OK`, `PYTHON_SYNTAX_OK`, and `URDF_CHECK_OK`.
+
+Next: [02 — ROS 2 Dataflow, RViz2 Camera/Grid Setup & Gazebo Tracking](02_ros2_rviz2_architecture.md)

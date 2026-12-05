@@ -1,19 +1,20 @@
-# Panduan Kontribusi (`CONTRIBUTING.md`)
+# Contributing
 
-Terima kasih tertarik mengembangkan repositori simulator UAV ROS 2 + RViz2 + Gazebo Harmonic ini!
+Contributions covering CAD conversion improvements, additional airframe URDF/SDF packages, controller comparisons, or CI coverage are welcome.
 
-## Cara Berkontribusi
+## Development Workflow
 
-1. **Fork** repositori ini lalu buat branch baru dari `main`:
+1. Fork the repository and create a topic branch from `main`:
    ```bash
-   git checkout -b feat/nama-fitur-anda
+   git checkout -b feat/your-change
    ```
-2. Ikuti pemisahan paket agar bersih:
-   - **`ros2_ws/src/vtail_description/`**: khusus geometri CAD/STL REP-103, URDF/Xacro, model SDF Gazebo, world, dan konfigurasi `.rviz`.
-   - **`ros2_ws/src/vtail_fuzzypid_control/`**: node dinamika C++ (`250 Hz`), pengendali Embedded C / custom controller, bridge Gazebo (`CameraTrack`), plotter, dan bridge MAVLink (`ArduPlane SITL`).
-   - **`docs/`**: tutorial terstruktur dan diagram alur ROS 2.
-3. Pastikan **CI checks** lolos sebelum membuka Pull Request:
-   - `colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release` bersih tanpa error.
-   - `xacro` + `check_urdf` valid untuk varian normal dan ghost.
-   - `bash -n` pada semua `.sh` dan `python3 -m py_compile` pada semua `.py`.
-4. Sertakan tangkapan layar **RViz2 / Gazebo (`/gui/screenshot`)** jika memodifikasi mesh, kamera, atau kontrol permukaan kendali agar perubahan visual terverifikasi.
+2. Keep ROS 2 package boundaries clean:
+   - `ros2_ws/src/vtail_description/`: REP-103 STL meshes, Xacro/URDF, Gazebo SDF models/worlds, and `.rviz` layouts.
+   - `ros2_ws/src/vtail_fuzzypid_control/`: 250 Hz C++ dynamics/controller node, Gazebo `CameraTrack` sync, MAVLink SITL bridge, and plotter.
+   - `docs/`: Architecture references, setup steps, and CAD/controller adaptation guides.
+3. Verify locally before opening a PR:
+   ```bash
+   bash scripts/run_ci_checks.sh
+   ```
+   Also ensure `colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release` exits `0`.
+4. For visual changes (meshes, RViz layout, camera tracking, joint signs), include a `/gui/screenshot` PNG capture from Gazebo Harmonic or RViz2 verification output.

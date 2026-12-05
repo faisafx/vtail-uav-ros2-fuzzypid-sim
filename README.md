@@ -1,85 +1,66 @@
-<div align="center">
+# V-Tail UAV Fuzzy-PID Simulator (ROS 2 Humble · RViz2 · Gazebo Harmonic · ArduPlane SITL)
 
-# V-Tail UAV Fuzzy-PID Simulator (`ROS 2 Humble · RViz2 · Gazebo Harmonic · ArduPlane SITL`)
-
-**Simulator UAV fixed-wing V-Tail 3D real-time berbasis CAD SolidWorks (`1.40 m` span, `40°` V-Tail dihedral), kontroler C MATLAB Embedded Coder `250 Hz` (*Self-Tuning Mamdani Fuzzy-PID* vs *Classic PID Ghost*), pengendali Remote RC USB / Keyboard, serta jembatan live ke ArduPlane SITL & Mission Planner.**
+Real-time 3D fixed-wing V-Tail simulator built from SolidWorks CAD (`1.40 m` wingspan, `40°` V-Tail dihedral, `2.15 kg` takeoff mass) running a `250 Hz` MATLAB/Simulink Embedded Coder **Self-Tuning Mamdani Fuzzy-PID** C controller alongside a **Classic PID** comparison ghost, Windows USB RC/keyboard control, and a live MAVLink bridge to **ArduPlane SITL / Mission Planner**.
 
 [![ROS 2 Humble](https://img.shields.io/badge/ROS_2-Humble-22314E?logo=ros&logoColor=white)](https://docs.ros.org/en/humble/)
 [![Gazebo Harmonic](https://img.shields.io/badge/Gazebo-Harmonic_8-FF6F00?logo=gazebo&logoColor=white)](https://gazebosim.org/)
-[![RViz2](https://img.shields.io/badge/Visualizer-RViz2-007ACC)](#-alur-sistem--mode-operasi)
-[![ArduPlane SITL](https://img.shields.io/badge/ArduPilot-SITL_%2B_Mission_Planner-yellow)](docs/04_INTEGRASI_ARDUPILOT_SITL_MISSION_PLANNER.md)
+[![ArduPlane SITL](https://img.shields.io/badge/ArduPilot-SITL_%2B_Mission_Planner-yellow)](docs/04_ardupilot_sitl_mission_planner.md)
 [![CI](https://github.com/faisafx/vtail-uav-ros2-fuzzypid-sim/actions/workflows/ros2_ci.yml/badge.svg)](.github/workflows/ros2_ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-[**Quick Start**](#-quick-start-5-menit) · [**Alur ROS 2 & Arsitektur**](#-alur-sistem--mode-operasi) · [**Tutorial Lengkap (5 Bagian)**](#-seri-tutorial-lengkap-step-by-step) · [**Benchmark**](#-hasil-benchmark-terverifikasi) · [**Upload ke GitHub**](#-cara-upload-ke-github-anda)
-
-</div>
-
 ---
 
-## Mengapa Proyek Ini Dibuat?
-
-Saat menguji autopilot pesawat **V-Tail UAV** (*ruddervator mixing*) di **ArduPilot SITL / Mission Planner**, tampilan bawaan hanya memperlihatkan ikon 2D di peta GPS dan HUD instrumen — pergerakan fisik sirip *ruddervator*, osilasi *cross-coupling* **Pitch ↔ Yaw**, *bank-to-turn*, dan perbandingan langsung dua pengendali di ruang 3D sulit diamati.
-
-Repositori ini menyediakan paket **end-to-end siap pakai**:
-- **Model 3D Asli dari CAD SolidWorks:** Mesh STL berengsel dalam kerangka **ROS REP-103** (`+X` Forward, `+Y` Left, `+Z` Up) dengan engsel miring presisi `+40°` & `+140°` (*V-Tail ruddervators*) serta propeller pusher berputar.
-- **Perbandingan Dual-Aircraft Live (`RViz2` + `Gazebo`):** Pesawat **Proposed Fuzzy-PID** terbang bersisian dengan bayangan **Classic PID Ghost** untuk melihat perbedaan *overshoot* dan *cross-coupling* secara visual.
-- **Kode Kontroler Asli `250 Hz`:** Menjalankan langsung kode C hasil **MATLAB/Simulink Embedded Coder** ([`Pixhawk6C_FuzzyPID_VTail_Embed.c`](firmware_fuzzypid/Pixhawk6C_FuzzyPID_VTail_Embed.c)) dengan penjadwalan kecepatan udara $V_0 / V_a$ (`30–50 m/s`), identik dengan yang berjalan di flight controller fisik **Pixhawk 6C**.
-- **4 Mode Operasi Lengkap:** Preview RViz2, Uji Otomatis `U-01..U-04`, Kontrol Manual **Remote RC USB / Keyboard**, dan **Live 3D Twin ArduPlane SITL + Mission Planner**.
-
----
-
-## Galeri Visual Simulasi
+## Visual Overview
 
 <table>
   <tr>
     <td align="center" width="50%">
       <img src="docs/media/gazebo_fuzzypid_chase.png" alt="Gazebo Chase View Fuzzy-PID vs Classic PID" width="100%"/>
-      <br/><sub><b>Gazebo Harmonic Chase View (`/gui/track`)</b> — Fuzzy-PID V-Tail (oranye-biru) vs Classic PID pembanding (merah) saat Step Pitch +12° / Yaw +15°.</sub>
+      <br/><sub><b>Gazebo Harmonic (`/gui/track`)</b> — Fuzzy-PID V-Tail (orange/blue) vs Classic PID baseline (red) during +12° pitch / +15° yaw step.</sub>
     </td>
     <td align="center" width="50%">
       <img src="docs/media/gazebo_sitl_live.png" alt="Live ArduPlane SITL in Gazebo" width="100%"/>
-      <br/><sub><b>Live ArduPlane SITL + Mission Planner 3D Twin</b> — pesawat bermanuver banking & climb real-time dengan ruddervator biru aktif berdefleksi dari <code>SERVO2/SERVO4</code>.</sub>
+      <br/><sub><b>Live ArduPlane SITL Twin</b> — banking climb driven by real SITL telemetry over TCP <code>5763</code> with ruddervator deflection from <code>SERVO2/SERVO4</code>.</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/media/cad_isometric_uav.png" alt="SolidWorks CAD Isometric V-Tail" width="100%"/>
-      <br/><sub><b>Model CAD Master (`1.40 m` span, `2.15 kg`)</b> — diekspor dari SolidWorks assembly menjadi 5 komponen STL ROS REP-103.</sub>
+      <img src="docs/media/cad_isometric_uav.png" alt="SolidWorks CAD V-Tail Assembly" width="100%"/>
+      <br/><sub><b>SolidWorks Master CAD (`1.40 m`, pusher `AT3525`)</b> — converted to 5 articulated REP-103 binary STL meshes.</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/media/ros2_response_plot.png" alt="ROS 2 4-Panel Response Benchmark" width="100%"/>
-      <br/><sub><b>Plot Respons Closed-Loop `250 Hz` (`U-01..U-04`)</b> — Pitch/Yaw tracking, defleksi ruddervator, dan gain Mamdani <code>Kp/Ki</code> adaptif real-time.</sub>
+      <img src="docs/media/ros2_response_plot.png" alt="ROS 2 250 Hz Closed-Loop Response" width="100%"/>
+      <br/><sub><b>250 Hz Closed-Loop Benchmark (`U-01..U-04`)</b> — Pitch/Yaw tracking, V-Tail deflections, and live Mamdani <code>Kp/Ki</code> scheduling.</sub>
     </td>
   </tr>
 </table>
 
 ---
 
-## Alur Sistem & Mode Operasi
+## Architecture & Operating Modes
 
-Seluruh node ROS 2 menggunakan kerangka koordinat **REP-103** (`world` → `base_link` & `vehicle_ground`) agar tampilan **RViz2**, **Gazebo Harmonic**, **Plotter**, dan **Mission Planner SITL** selalu tersinkronisasi:
+All nodes publish in **REP-103** (`world -> base_link` + ground-projected `world -> vehicle_ground`) so **RViz2**, **Gazebo Harmonic**, the 4-panel plotter, and **ArduPlane SITL** stay aligned across multi-kilometer flights.
 
 ```mermaid
 flowchart LR
-    subgraph Input["1. Sumber Kendali / Simulator"]
-      RC["Remote RC USB / Keyboard\n(Windows UDP :14565)"]
-      AUTO["Auto Benchmark\nU-01 .. U-04 (24s)"]
-      SITL["ArduPlane SITL\nMission Planner (:5760 / :5763)"]
+    subgraph Sources["Control / Telemetry Sources"]
+      RC["USB RC Joystick / Keyboard\n(Windows UDP :14565)"]
+      AUTO["24s Test Sequence\nU-01 .. U-04"]
+      SITL["ArduPlane SITL + Mission Planner\n(TCP :5760 / :5763)"]
     end
 
-    subgraph ROS2["2. Node Inti ROS 2 Humble (50 Hz Loop / 250 Hz Physics)"]
+    subgraph ROS2["ROS 2 Humble Nodes (50 Hz Output / 250 Hz Physics)"]
       NODE["vtail_closedloop_node (C++)\nEmbedded C Fuzzy-PID vs Classic PID"]
       MAV["vtail_mavlink_bridge.py\nNED/FRD -> ENU/FLU + Servo PWM"]
-      RSP["robot_state_publisher\nURDF Xacro + JointStates"]
+      RSP["robot_state_publisher\nXacro URDF Links"]
       SYNC["vtail_gz_sync_node (C++)\n/world/vtail_world/set_pose_vector + /gui/track"]
       BRG["ros_gz_bridge\n/model/*/joint/*/cmd_pos"]
     end
 
-    subgraph Vis["3. Visualisasi & Analisis 3D"]
-      RVIZ["RViz2\nThirdPersonFollower + Dual Grid + HUD"]
-      GZ["Gazebo Harmonic (gz-sim 8)\n24km Terrain + East/North Runways"]
-      PLOT["vtail_response_plotter.py\n4-Panel Live Matplotlib"]
+    subgraph Views["3D Visualization & Plots"]
+      RVIZ["RViz2\nThirdPersonFollower + Dual Grids + HUD"]
+      GZ["Gazebo Harmonic\n24 km Terrain + East/North Runways"]
+      PLOT["vtail_response_plotter.py\n4-Panel Live Response"]
     end
 
     RC --> NODE
@@ -96,44 +77,45 @@ flowchart LR
     MAV -->|/model/*/cmd_pos| BRG
     MAV -->|/resp/*| PLOT
 
-    RSP -->|TF Link Sayap/V-Tail/Prop| RVIZ
+    RSP -->|Static Wing/Tail/Prop TF| RVIZ
     SYNC -->|Pose + CameraTrack| GZ
-    BRG -->|Defleksi Ruddervator| GZ
+    BRG -->|Ruddervator Joint Angle| GZ
 ```
 
-### Pilih Mode Sesuai Kebutuhan Anda
-
-| Mode | Launch Argument / Cara Menjalankan | Fungsi Utama |
+| Mode | Command / Launcher | Purpose |
 | :--- | :--- | :--- |
-| **1. Preview Model di RViz2** | `ros2 launch vtail_description display_rviz.launch.py` | Memeriksa mesh STL, engsel V-Tail `+40°`/`+140°`, serta menguji sudut ruddervator manual lewat slider `joint_state_publisher_gui`. |
-| **2. RC USB / Keyboard *(Default)*** | Klik `Jalankan_ROS2_RViz_Gazebo.bat` (`scenario:=rc_udp`) | Terbang interaktif pakai stik RC USB (`pygame.joystick`), keyboard `W/S/A/D/Q/E`, atau mode **Wind Tunnel (`T`)** agar pesawat diam di depan kamera. |
-| **3. Benchmark Skripsi `U-01..U-04`** | `ros2 launch vtail_fuzzypid_control vtail_rviz_gazebo.launch.py scenario:=demo_all` | Memutar skenario uji terstandar 24 detik (Yaw step, Pitch step, Simultan, Airspeed `30–50 m/s`, Wind Gust) melawan Classic PID. |
-| **4. Live ArduPlane SITL + Mission Planner** | Klik `Jalankan_SITL_MissionPlanner_dan_ROS2.bat` (`scenario:=sitl_mavlink`) | Menyalakan Mission Planner (AutoConnect `UDP 14550`), Remote RC (`5762`), ArduPlane V-Tail SITL, dan Visual Twin 3D RViz2+Gazebo secara bersamaan! |
+| **1. URDF / RViz2 Inspect** | `ros2 launch vtail_description display_rviz.launch.py` | Check CAD meshes, `+40°/+140°` V-tail hinges, and joint limits via `joint_state_publisher_gui`. |
+| **2. USB RC & Keyboard** *(Default)* | Double-click `Jalankan_ROS2_RViz_Gazebo.bat` (`scenario:=rc_udp`) | Manual flight via `pygame` USB HID joystick or keyboard (`W/S/A/D/Q/E`), plus Wind-Tunnel Bench Hold (`T`). |
+| **3. Benchmark `U-01..U-04`** | `ros2 launch vtail_fuzzypid_control vtail_rviz_gazebo.launch.py scenario:=demo_all` | Reproducible `24 s` comparison (Yaw step, Pitch step, simultaneous step, `30–50 m/s` sweep, gust) vs Classic PID. |
+| **4. Live ArduPlane SITL Twin** | Double-click `Jalankan_SITL_MissionPlanner_dan_ROS2.bat` (`scenario:=sitl_mavlink`) | Opens Mission Planner (`UDP 14550` relay), Remote RC (`5762`), SITL, and live RViz2 + Gazebo tracking (`5763`). |
 
 ---
 
-## Quick Start (< 5 Menit)
+## Quick Start
 
-### Opsi A — Windows 11 + WSL2 (`Ubuntu 22.04` + WSLg) *(Direkomendasikan untuk pengguna Mission Planner)*
+### Windows 11 + WSL2 (`Ubuntu 22.04` + WSLg)
 
-1. **Siapkan dependensi ROS 2 Humble & Gazebo Harmonic di WSL:**
+1. Install ROS 2 Humble, Gazebo Harmonic, and `ros-humble-ros-gzharmonic` inside WSL2:
    ```powershell
-   wsl -d Ubuntu -e bash -lc "sed -i 's/\r$//' /mnt/c/<path-repo>/scripts/install_ros2_gz_wsl.sh; sudo bash /mnt/c/<path-repo>/scripts/install_ros2_gz_wsl.sh"
+   wsl -d Ubuntu -e bash -lc "sed -i 's/\r$//' /mnt/c/<repo-path>/scripts/install_ros2_gz_wsl.sh; sudo bash /mnt/c/<repo-path>/scripts/install_ros2_gz_wsl.sh"
    ```
-   *(Di Windows, pasang Python package untuk controller: `pip install pygame pymavlink pyserial`.)*
-2. **Build workspace ROS 2 di WSL:**
+   Install Windows Python packages (for the RC GUI and SITL relays):
+   ```powershell
+   pip install pygame pymavlink pyserial matplotlib pandas
+   ```
+2. Symlink and build the ROS 2 workspace on the Linux filesystem (much faster than building on `/mnt/c/`):
    ```bash
    mkdir -p ~/vtail_ros2_ws
-   ln -sfn /mnt/c/<path-repo>/ros2_ws/src ~/vtail_ros2_ws/src
+   ln -sfn /mnt/c/<repo-path>/ros2_ws/src ~/vtail_ros2_ws/src
    cd ~/vtail_ros2_ws
    source /opt/ros/humble/setup.bash
    colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
    ```
-3. **Jalankan satu klik dari Windows:**
-   - Simulator mandiri + Remote RC/Keyboard: klik ganda **[`Jalankan_ROS2_RViz_Gazebo.bat`](Jalankan_ROS2_RViz_Gazebo.bat)**
-   - Simulator paralel Mission Planner + SITL: klik ganda **[`Jalankan_SITL_MissionPlanner_dan_ROS2.bat`](Jalankan_SITL_MissionPlanner_dan_ROS2.bat)**
+3. Launch:
+   - Standalone RViz2 + Gazebo + RC UI: **`Jalankan_ROS2_RViz_Gazebo.bat`**
+   - Live SITL + Mission Planner + RViz2 + Gazebo: **`Jalankan_SITL_MissionPlanner_dan_ROS2.bat`**
 
-### Opsi B — Native Ubuntu 22.04
+### Native Ubuntu 22.04
 
 ```bash
 sudo bash scripts/install_ros2_gz_wsl.sh
@@ -142,80 +124,64 @@ source /opt/ros/humble/setup.bash
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 source install/setup.bash
 
-# Jalankan RViz2 + Gazebo + Auto Benchmark U-01..U-04
 ros2 launch vtail_fuzzypid_control vtail_rviz_gazebo.launch.py scenario:=demo_all
 ```
 
-*(Jika hanya ingin melihat model 3D UAV dan menggerakkan engsel di RViz2 tanpa Gazebo: `ros2 launch vtail_description display_rviz.launch.py`.)*
+---
+
+## Documentation
+
+1. **[Setup: WSL2, WSLg GPU Acceleration, ROS 2 Humble & Gazebo Harmonic](docs/01_setup_wsl2_ros2_gazebo.md)**
+2. **[ROS 2 Dataflow, RViz2 Camera/Grid Setup & Gazebo Tracking](docs/02_ros2_rviz2_architecture.md)**
+3. **[Manual Control: USB RC Joystick, Keyboard & Wind-Tunnel Bench Mode](docs/03_rc_keyboard_and_gazebo_control.md)**
+4. **[ArduPlane SITL + Mission Planner Real-Time 3D Bridge](docs/04_ardupilot_sitl_mission_planner.md)**
+5. **[CAD SolidWorks Export Pipeline & Swapping Controllers/Airframes](docs/05_cad_and_embedded_coder_pipeline.md)**
 
 ---
 
-## Seri Tutorial Lengkap (Step-by-Step)
+## Verified Benchmark Results (`250 Hz` Closed-Loop)
 
-Dirancang berurutan bagi pembaca yang ingin mempelajari cara membangun simulator UAV di RViz2 & ROS 2 dari nol hingga terhubung ke autopilot:
+Recorded by [`scripts/verify_ros2_closedloop.sh`](scripts/verify_ros2_closedloop.sh) across `1,101` samples (`0.30–23.78 s`, output in [`ROS2_ClosedLoop_Metrics.json`](ROS2_ClosedLoop_Metrics.json)):
 
-1. **[Bagian 1 — Setup WSL2/Ubuntu, WSLg OpenGL, ROS 2 Humble & Gazebo Harmonic](docs/01_SETUP_WSL2_ROS2_GAZEBO.md)**
-   *Mengatasi masalah klasik APT HTTPS key, error `setup.bash` pada bash, akselerasi GPU D3D12 di WSLg, dan struktur `colcon` workspace.*
-2. **[Bagian 2 — Memahami Alur Kerja ROS 2 & Konfigurasi RViz2 UAV](docs/02_ALUR_SIMULASI_ROS2_RVIZ2.md)**
-   *Membedah relasi TF (`world -> base_link` & `vehicle_ground`), `/joint_states` V-Tail, perbaikan kamera `ThirdPersonFollower` (`Yaw: 2.80`), dual grid 20 km, dan `/gui/track` Gazebo.*
-3. **[Bagian 3 — Kontrol Manual Remote RC USB, Keyboard & Mode Wind Tunnel](docs/03_KONTROL_RC_KEYBOARD_DAN_GAZEBO.md)**
-   *Daftar lengkap tombol kendali, mapping joystick HID Mode 2, serta cara kerja protokol UDP bi-direksional `CMD/TEL` Windows ↔ WSL2.*
-4. **[Bagian 4 — Visualisasi Real-Time ArduPlane SITL & Mission Planner di ROS 2](docs/04_INTEGRASI_ARDUPILOT_SITL_MISSION_PLANNER.md)**
-   *Arsitektur multi-port (`5760`/`5762`/`5763` + AutoConnect `UDP 14550`), matriks rotasi `NED/FRD -> ENU/FLU`, serta pemetaan PWM servo V-Tail.*
-5. **[Bagian 5 — Pipeline CAD SolidWorks → URDF/SDF & Ganti Kontroler Sendiri](docs/05_PIPELINE_CAD_DAN_EMBEDDED_CODER.md)**
-   *Cara mengekspor pesawat/roket Anda sendiri ke format STL REP-103 berengsel serta mengganti pengendali di `vtail_sim_core.hpp`.*
-
----
-
-## Hasil Benchmark Terverifikasi
-
-Pengukuran dari skrip verifikasi otomatis [`scripts/verify_ros2_closedloop.sh`](scripts/verify_ros2_closedloop.sh) (`1.101` sampel pada siklus `24 s` skenario `U-01..U-04`, tersimpan di [`ROS2_ClosedLoop_Metrics.json`](ROS2_ClosedLoop_Metrics.json)):
-
-| Metrik Pengujian | Classic PID (Hard Clamp) | Proposed Fuzzy-PID (Embedded C) | Catatan |
+| Metric | Classic PID (Hard Clamp) | Proposed Fuzzy-PID (Embedded C) | Delta |
 | :--- | :---: | :---: | :--- |
-| **Pitch Step Overshoot (`U-02b`)** | `0.00%` | **`0.01%`** | Zero overshoot dengan *reference shaper* |
-| **Cross-Coupling Pitch → Yaw (`U-02b`)** | `1.951°` | **`1.048°`** | **Simpangan parasit turun 46.3%** |
-| **Max Pitch Tracking (`U-03` Simultan)** | `15.93°` | **`15.99°`** | Target `+16.0°` tercapai presisi |
-| **Max Yaw Tracking (`U-03` Simultan)** | `15.89°` | **`15.99°`** | Target `+16.0°` tercapai presisi |
-| **Rentang Adaptif Gain `Kp / Ki` Mamdani** | Statis (`1.15 / 3.10`) | **`Kp: 0.982–1.318`** / **`Ki: 1.753–4.447`** | Terjadwal dinamis terhadap *error* & $V_a$ |
+| **Pitch Step Overshoot (`U-02b`)** | `0.00%` | `0.01%` | Preserved with reference shaper |
+| **Pitch → Yaw Coupling (`U-02b`)** | `1.951°` | **`1.048°`** | **`-46.3%` parasitic yaw** |
+| **Simultaneous Pitch Track (`U-03`)** | `15.93°` | `15.99°` | `+16.0°` setpoint |
+| **Simultaneous Yaw Track (`U-03`)** | `15.89°` | `15.99°` | `+16.0°` setpoint |
+| **Adaptive Gains (`Kp / Ki`)** | Fixed (`1.15 / 3.10`) | **`0.982–1.318` / `1.753–4.447`** | Scheduled online by Mamdani FIS & $V_a$ |
 
-Data referensi pengujian **Hardware-in-the-Loop (HIL)** fisik pada **Pixhawk 6C (`STM32H743 @ 250 Hz`)** tersedia lengkap di [`hil_ref_data/Ringkasan_Uji_HIL_Pixhawk6C.csv`](hil_ref_data/Ringkasan_Uji_HIL_Pixhawk6C.csv).
+Hardware-in-the-Loop (Pixhawk 6C, `STM32H743 @ 250 Hz`) reference logs are stored in [`hil_ref_data/Ringkasan_Uji_HIL_Pixhawk6C.csv`](hil_ref_data/Ringkasan_Uji_HIL_Pixhawk6C.csv).
 
 ---
 
-## Struktur Repositori
+## Repository Layout
 
 ```text
-├── .github/workflows/ros2_ci.yml      # GitHub Actions CI: colcon build + check_urdf + syntax checks
-├── docs/                              # 5 modul tutorial lengkap (Setup -> SITL -> CAD Pipeline)
-│   └── media/                         # Screenshot terverifikasi Gazebo, CAD, dan plot benchmark
-├── cad_source/                        # Master CAD SolidWorks (.SLDASM/.SLDPRT/.STEP) + prop 11x11
-├── firmware_fuzzypid/                 # Kode C Embedded Coder asli + Wrapper ArduPlane V0/Va
-├── hil_ref_data/                      # Data log & ringkasan benchmark fisik Pixhawk 6C HIL
-├── matlab_ref/                        # Model desain Simulink/MATLAB & Fuzzy Inference System (.fis)
+├── .github/workflows/ros2_ci.yml      # colcon build + xacro/check_urdf + Python/Bash CI
+├── docs/                              # 5 step-by-step technical guides + verified media
+├── cad_source/                        # SolidWorks master (.SLDASM/.SLDPRT/.STEP) + 11x11 prop
+├── firmware_fuzzypid/                 # Simulink Embedded Coder C source + ArduPlane wrapper
+├── hil_ref_data/                      # Pixhawk 6C physical HIL CSV time-series & summary
+├── matlab_ref/                        # MATLAB plant script & FuzzyPID_VTail.fis
 ├── ros2_ws/src/
-│   ├── vtail_description/             # URDF Xacro, STL REP-103, SDF Gazebo, World 24km, RViz config
-│   └── vtail_fuzzypid_control/        # Node C++ 250 Hz, Gazebo CameraTrack sync, MAVLink bridge, Plotter
-├── scripts/                           # Installer WSL, konverter STL, relay MP UDP 14550, verifier
-├── RC_Keyboard_Controller_ROS2.py     # Aplikasi UI Windows untuk USB Joystick RC & Keyboard
-├── Jalankan_ROS2_RViz_Gazebo.bat      # Launcher 1-klik Simulator ROS 2 Mandiri
-└── Jalankan_SITL_MissionPlanner_dan_ROS2.bat # Launcher 1-klik SITL + Mission Planner + ROS 2
+│   ├── vtail_description/             # Xacro URDF, REP-103 STL meshes, SDF models/world, RViz config
+│   └── vtail_fuzzypid_control/        # C++ 250 Hz closed-loop node, Gazebo sync, MAVLink bridge, plotter
+├── scripts/                           # WSL installer, STL converter, MP UDP relay, CI/sim verifiers
+├── RC_Keyboard_Controller_ROS2.py     # Windows USB RC & Keyboard UI
+├── Jalankan_ROS2_RViz_Gazebo.bat      # 1-Click Standalone ROS 2 + RC Launcher
+└── Jalankan_SITL_MissionPlanner_dan_ROS2.bat # 1-Click ArduPlane SITL + Mission Planner + ROS 2 Launcher
 ```
 
 ---
 
-## Cara Upload ke GitHub Anda
+## Upload to GitHub
 
 ```bash
-git status
-# (Opsional jika ingin mengganti nama branch atau commit tambahan)
+cd C:\VTail_ROS2_Gazebo_FuzzyPID
 git branch -M main
 git remote add origin https://github.com/faisafx/vtail-uav-ros2-fuzzypid-sim.git
 git push -u origin main
 ```
 
----
-
-## Lisensi & Sitasi
-
-Dirilis di bawah lisensi **MIT** ([LICENSE](LICENSE)). Jika repositori atau alur simulasi ini bermanfaat untuk penelitian/skripsi Anda, silakan cantumkan sitasi melalui [`CITATION.cff`](CITATION.cff) atau beri bintang (**Star**) di GitHub!
+Licensed under **MIT** ([LICENSE](LICENSE)). Citation metadata is provided in [`CITATION.cff`](CITATION.cff).
