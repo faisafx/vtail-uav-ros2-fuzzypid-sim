@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "V-Tail UAV Fuzzy-PID Simulator for ROS 2 Humble, RViz2, Gazebo Harmonic & ArduPlane SITL"
+message: "If you use this ROS 2 / Gazebo / RViz2 UAV simulation repository or V-Tail Fuzzy-PID benchmark in your research, please cite it using this metadata."
+type: software
+authors:
+  - family-names: Fardani
+    given-names: Faisal
+    alias: faisafx
+repository-code: "https://github.com/faisafx/vtail-uav-ros2-fuzzypid-sim"
+license: MIT
+keywords:
+  - ros2
+  - rviz2
+  - gazebo-harmonic
+  - uav-simulator
+  - v-tail
+  - fuzzy-pid
+  - ardupilot
+  - sitl
+  - embedded-coder

@@ -1,0 +1,3 @@
+Controller,U0_TrimPitch_deg,U02b_TargetSS_Pitch_deg,U02b_Pitch_Tr_s,U02b_Pitch_Ts2_s,U02b_Pitch_OS_pct,U02b_Pitch_ITAE_rad_s2,U02a_YawToPitch_MaxDelta_deg,U02a_YawToPitch_MaxAbs_deg,U02a_ParasiticRoll_deg,U02b_PitchToYaw_MaxDelta_deg,U03_Simul_MaxRoll_deg,U03b_PWM_Min_us,U03b_PWM_Max_us,Nominal_Servo_TV,V30_MaxAbsPitch_deg,V50_MaxAbsPitch_deg,U04_Gust_MaxDeltaPitch_deg,U04_Gust_RMS_Pitch_deg,Pixhawk6C_CPU_Mean_pct,Pixhawk6C_CPU_Max_pct
+Stock ArduPlane (Tuned HIL),0.024,12.38,0.422,1.046,0.13,0.0168,0.232,0.244,3.035,1.899,5.461,1283,2000,7.944,0.921,0.518,1.902,0.614,12.3,12.7
+Proposed Fuzzy-PID V-Tail (HIL),0.002,12.54,0.328,2.078,19.63,0.0439,0.089,0.062,2.381,0.576,2.742,1747,1935,4.592,0.887,0.076,2.985,0.838,55.69,56.6

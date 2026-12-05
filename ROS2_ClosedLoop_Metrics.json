@@ -1,0 +1,47 @@
+{
+  "total_samples": 1101,
+  "t_range_s": [
+    0.3,
+    23.78
+  ],
+  "U02b_PitchStep_OS_pct": {
+    "FuzzyPID": 0.01,
+    "ClassicPID": 0.0
+  },
+  "U02b_PitchToYaw_MaxCoupling_deg": {
+    "FuzzyPID": 1.048,
+    "ClassicPID": 1.951
+  },
+  "U02a_YawToPitch_MaxCoupling_deg": {
+    "FuzzyPID": 0.753,
+    "ClassicPID": 0.649
+  },
+  "U03_Simul_PitchTrackMax_deg": {
+    "FuzzyPID": 15.99,
+    "ClassicPID": 15.93
+  },
+  "U03_Simul_YawTrackMax_deg": {
+    "FuzzyPID": 15.99,
+    "ClassicPID": 15.89
+  },
+  "U04_Gust_MaxPitch_deg": {
+    "FuzzyPID": 8.34,
+    "ClassicPID": 8.388
+  },
+  "U04_Gust_MaxYaw_deg": {
+    "FuzzyPID": 7.568,
+    "ClassicPID": 7.678
+  },
+  "Fuzzy_Kp_Range": [
+    0.982,
+    1.318
+  ],
+  "Fuzzy_Ki_Range": [
+    1.753,
+    4.447
+  ],
+  "Fuzzy_RV_Deg_Range": [
+    -7.92,
+    9.14
+  ]
+}

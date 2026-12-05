@@ -1,0 +1,12 @@
+name: Pertanyaan Setup / Adaptasi Airframe Sendiri
+description: Tanyakan alur ROS 2, konversi CAD ke URDF, atau penggunaan kontroler custom.
+title: "[Question]: "
+labels: ["question", "tutorial"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Detail Pertanyaan
+      description: Jelaskan tahap mana dari tutorial di `docs/` yang sedang diikuti.
+    validations:
+      required: true

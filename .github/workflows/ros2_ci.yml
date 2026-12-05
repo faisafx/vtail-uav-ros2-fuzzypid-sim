@@ -1,0 +1,55 @@
+name: ROS 2 Humble & URDF Validation CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build_and_validate:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ROS 2 Humble & Gazebo Harmonic Dev Dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl gnupg lsb-release
+          sudo curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/ros2.list > /dev/null
+          sudo curl -sSL https://packages.osrfoundation.org/gazebo.gpg -o /usr/share/keyrings/pkgs-osrf-archive-keyring.gpg
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/pkgs-osrf-archive-keyring.gpg] https://packages.osrfoundation.org/gazebo/ubuntu-stable $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/gazebo-stable.list > /dev/null
+          sudo apt-get update
+          sudo apt-get install -y \
+            ros-humble-ros-base \
+            ros-humble-xacro \
+            ros-humble-robot-state-publisher \
+            liburdfdom-tools \
+            libgz-transport13-dev \
+            libgz-msgs10-dev \
+            python3-colcon-common-extensions
+
+      - name: Colcon Build (Release)
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          mkdir -p /tmp/ci_ws/src
+          cp -r ros2_ws/src/* /tmp/ci_ws/src/
+          cd /tmp/ci_ws
+          colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release
+
+      - name: Validate Xacro -> URDF & Python/Bash Syntax
+        shell: bash
+        run: |
+          source /opt/ros/humble/setup.bash
+          source /tmp/ci_ws/install/setup.bash
+          XACRO_PATH=$(ros2 pkg prefix vtail_description)/share/vtail_description/urdf/vtail_uav.urdf.xacro
+          xacro "$XACRO_PATH" prefix:='' is_ghost:=false > /tmp/vtail_fuzzy.urdf
+          xacro "$XACRO_PATH" prefix:='classic_' is_ghost:=true > /tmp/vtail_classic.urdf
+          check_urdf /tmp/vtail_fuzzy.urdf
+          check_urdf /tmp/vtail_classic.urdf
+          python3 -m py_compile RC_Keyboard_Controller_ROS2.py ros2_ws/src/vtail_fuzzypid_control/src/*.py scripts/*.py
+          for f in scripts/*.sh; do bash -n "$f"; done

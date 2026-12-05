@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="vtail_uav">
+    <static>false</static>
+    <self_collide>false</self_collide>
+    <link name="base_link">
+      <gravity>false</gravity>
+      <inertial>
+        <mass>2.15</mass>
+        <inertia>
+          <ixx>0.098</ixx><ixy>0.0</ixy><ixz>0.011</ixz>
+          <iyy>0.135</iyy><iyz>0.0</iyz><izz>0.210</izz>
+        </inertia>
+      </inertial>
+      <visual name="fuselage_vis">
+        <geometry><mesh><uri>package://vtail_description/meshes/ros/fuselage_grey.stl</uri></mesh></geometry>
+        <material>
+          <ambient>0.68 0.72 0.78 1</ambient>
+          <diffuse>0.72 0.76 0.82 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+        </material>
+      </visual>
+      <visual name="canopy_vis">
+        <geometry><mesh><uri>package://vtail_description/meshes/ros/canopy_dark.stl</uri></mesh></geometry>
+        <material>
+          <ambient>0.12 0.14 0.18 1</ambient>
+          <diffuse>0.16 0.18 0.22 1</diffuse>
+          <specular>0.4 0.4 0.4 1</specular>
+        </material>
+      </visual>
+      <visual name="aero_vis">
+        <geometry><mesh><uri>package://vtail_description/meshes/ros/aero_orange.stl</uri></mesh></geometry>
+        <material>
+          <ambient>0.95 0.35 0.10 1</ambient>
+          <diffuse>0.96 0.38 0.12 1</diffuse>
+          <specular>0.4 0.4 0.4 1</specular>
+        </material>
+      </visual>
+    </link>
+
+    <link name="left_ruddervator_link">
+      <gravity>false</gravity>
+      <pose relative_to="base_link">-0.585 0.0 0.0 0.6981317 0.0 0.0</pose>
+      <inertial><mass>0.02</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <visual name="left_rud_vis">
+        <geometry><mesh><uri>package://vtail_description/meshes/ros/ruddervator_hinge.stl</uri></mesh></geometry>
+        <material>
+          <ambient>0.08 0.42 0.88 1</ambient>
+          <diffuse>0.10 0.48 0.94 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="left_ruddervator_joint" type="revolute">
+      <parent>base_link</parent><child>left_ruddervator_link</child>
+      <axis><xyz>0 1 0</xyz><limit><lower>-0.5</lower><upper>0.5</upper><effort>10</effort><velocity>20</velocity></limit></axis>
+    </joint>
+
+    <link name="right_ruddervator_link">
+      <gravity>false</gravity>
+      <pose relative_to="base_link">-0.585 0.0 0.0 2.4434610 0.0 0.0</pose>
+      <inertial><mass>0.02</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <visual name="right_rud_vis">
+        <geometry><mesh><uri>package://vtail_description/meshes/ros/ruddervator_hinge.stl</uri></mesh></geometry>
+        <material>
+          <ambient>0.08 0.42 0.88 1</ambient>
+          <diffuse>0.10 0.48 0.94 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="right_ruddervator_joint" type="revolute">
+      <parent>base_link</parent><child>right_ruddervator_link</child>
+      <axis><xyz>0 1 0</xyz><limit><lower>-0.5</lower><upper>0.5</upper><effort>10</effort><velocity>20</velocity></limit></axis>
+    </joint>
+
+    <link name="propeller_link">
+      <gravity>false</gravity>
+      <pose relative_to="base_link">-0.6785 0.0 0.0 0.0 0.0 0.0</pose>
+      <inertial><mass>0.03</mass><inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+      <visual name="prop_vis">
+        <geometry><mesh><uri>package://vtail_description/meshes/ros/propeller_pusher.stl</uri></mesh></geometry>
+        <material>
+          <ambient>0.12 0.13 0.16 1</ambient>
+          <diffuse>0.16 0.18 0.22 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+        </material>
+      </visual>
+    </link>
+    <joint name="propeller_joint" type="revolute">
+      <parent>base_link</parent><child>propeller_link</child>
+      <axis><xyz>1 0 0</xyz><limit><lower>-1e16</lower><upper>1e16</upper></limit></axis>
+    </joint>
+
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>left_ruddervator_joint</joint_name>
+      <topic>/model/vtail_uav/joint/left_ruddervator_joint/cmd_pos</topic>
+      <p_gain>1.5</p_gain><i_gain>0.0</i_gain><d_gain>0.03</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+      <joint_name>right_ruddervator_joint</joint_name>
+      <topic>/model/vtail_uav/joint/right_ruddervator_joint/cmd_pos</topic>
+      <p_gain>1.5</p_gain><i_gain>0.0</i_gain><d_gain>0.03</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>propeller_joint</joint_name>
+      <initial_velocity>45.0</initial_velocity>
+    </plugin>
+  </model>
+</sdf>

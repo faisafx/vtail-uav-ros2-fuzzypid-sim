@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="vtail_uav">
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="is_ghost" default="false"/>
+  <xacro:property name="p" value="$(arg prefix)"/>
+  <xacro:property name="ghost" value="$(arg is_ghost)"/>
+
+  <xacro:if value="${ghost}">
+    <material name="${p}fuse_mat"><color rgba="0.88 0.25 0.25 0.42"/></material>
+    <material name="${p}canopy_mat"><color rgba="0.60 0.12 0.12 0.48"/></material>
+    <material name="${p}aero_mat"><color rgba="0.96 0.22 0.22 0.42"/></material>
+    <material name="${p}rud_mat"><color rgba="1.00 0.10 0.10 0.55"/></material>
+    <material name="${p}prop_mat"><color rgba="0.30 0.10 0.10 0.45"/></material>
+  </xacro:if>
+  <xacro:unless value="${ghost}">
+    <material name="${p}fuse_mat"><color rgba="0.66 0.70 0.75 1.0"/></material>
+    <material name="${p}canopy_mat"><color rgba="0.14 0.16 0.20 1.0"/></material>
+    <material name="${p}aero_mat"><color rgba="0.96 0.36 0.12 1.0"/></material>
+    <material name="${p}rud_mat"><color rgba="0.08 0.42 0.85 1.0"/></material>
+    <material name="${p}prop_mat"><color rgba="0.12 0.13 0.16 1.0"/></material>
+  </xacro:unless>
+
+  <link name="${p}base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="2.15"/>
+      <inertia ixx="0.098" ixy="0.0" ixz="0.011" iyy="0.135" iyz="0.0" izz="0.210"/>
+    </inertial>
+    <visual name="fuselage">
+      <geometry><mesh filename="package://vtail_description/meshes/ros/fuselage_grey.stl"/></geometry>
+      <material name="${p}fuse_mat"/>
+    </visual>
+    <visual name="canopy">
+      <geometry><mesh filename="package://vtail_description/meshes/ros/canopy_dark.stl"/></geometry>
+      <material name="${p}canopy_mat"/>
+    </visual>
+    <visual name="wing_and_vtail">
+      <geometry><mesh filename="package://vtail_description/meshes/ros/aero_orange.stl"/></geometry>
+      <material name="${p}aero_mat"/>
+    </visual>
+  </link>
+
+  <!-- Left V-Tail Stabilizer Ruddervator (+40 deg dihedral around +X_ros) -->
+  <link name="${p}left_ruddervator_link">
+    <visual>
+      <geometry><mesh filename="package://vtail_description/meshes/ros/ruddervator_hinge.stl"/></geometry>
+      <material name="${p}rud_mat"/>
+    </visual>
+  </link>
+  <joint name="${p}left_ruddervator_joint" type="revolute">
+    <parent link="${p}base_link"/>
+    <child link="${p}left_ruddervator_link"/>
+    <origin xyz="-0.585 0.0 0.0" rpy="0.6981317 0.0 0.0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.436332" upper="0.436332" effort="5.0" velocity="8.0"/>
+  </joint>
+
+  <!-- Right V-Tail Stabilizer Ruddervator (+140 deg around +X_ros = symmetric 40 deg upward Right V) -->
+  <link name="${p}right_ruddervator_link">
+    <visual>
+      <geometry><mesh filename="package://vtail_description/meshes/ros/ruddervator_hinge.stl"/></geometry>
+      <material name="${p}rud_mat"/>
+    </visual>
+  </link>
+  <joint name="${p}right_ruddervator_joint" type="revolute">
+    <parent link="${p}base_link"/>
+    <child link="${p}right_ruddervator_link"/>
+    <origin xyz="-0.585 0.0 0.0" rpy="2.4434610 0.0 0.0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-0.436332" upper="0.436332" effort="5.0" velocity="8.0"/>
+  </joint>
+
+  <!-- Rear Pusher Spinner & 10-inch Racing Propeller -->
+  <link name="${p}propeller_link">
+    <visual>
+      <geometry><mesh filename="package://vtail_description/meshes/ros/propeller_pusher.stl"/></geometry>
+      <material name="${p}prop_mat"/>
+    </visual>
+  </link>
+  <joint name="${p}propeller_joint" type="continuous">
+    <parent link="${p}base_link"/>
+    <child link="${p}propeller_link"/>
+    <origin xyz="-0.6785 0.0 0.0" rpy="0.0 0.0 0.0"/>
+    <axis xyz="1 0 0"/>
+  </joint>
+</robot>

@@ -1,0 +1,93 @@
+{
+  "propeller_spec": "11x11 Non-Folding 2-Blade Racing (D=279.4 mm, Pitch=279.4 mm/rev)",
+  "printer_target": "FDM 0.4 mm Nozzle (Ender / Bambu 220x220x250 mm diagonal fit)",
+  "aerodynamics": {
+    "airfoil": "Modified Eppler E63 + 0.85 mm finite rounded FDM trailing edge",
+    "beta_75R_deg": 23.0,
+    "tip_washout_deg": -1.5,
+    "coaxial_cg_stack": "u_cg = 0.42c aligned radially on Z=0"
+  },
+  "cad_balance": {
+    "rebuild_ok": true,
+    "solid_bodies": 1,
+    "update_ok": true,
+    "volume_cm3": 24.255,
+    "est_mass_pla_100pct_g": 30.08,
+    "cg_mm": [
+      0.0,
+      9.6627,
+      -0.0
+    ],
+    "radial_cg_offset_mm": 0.0,
+    "inertia_g_mm2": {
+      "Ixx": 1477.5,
+      "Iyy_spin": 92128.8,
+      "Izz": 91687.1,
+      "Ixy": 0.001,
+      "Ixz": 1184.003,
+      "Iyz": -0.0
+    }
+  },
+  "hub_and_bushing": {
+    "hub_od_mm": 28.0,
+    "hub_height_mm": 16.5,
+    "hub_through_bore_mm": 8.15,
+    "bushing_od_mm": 7.98,
+    "bushing_id_mm": 6.12
+  },
+  "stl_files": [
+    {
+      "stl_file": "01_Prop_11x11_2Blade_45deg_EnderFit.stl",
+      "stl_path": "c:\\krti\\propeller_11x11\\stl\\01_Prop_11x11_2Blade_45deg_EnderFit.stl",
+      "bed_dims_mm": [
+        200.14,
+        201.29,
+        18.14
+      ],
+      "volume_cm3": 24.24,
+      "fits_ender_220x220x250": true,
+      "triangles": 62402,
+      "degenerate": 0,
+      "unpaired_edges": 0,
+      "watertight": true
+    },
+    {
+      "prt_path": "c:\\krti\\propeller_11x11\\cad\\Prop_11x11_Bushing_8to6mm.SLDPRT",
+      "rebuild_ok": true,
+      "stl_file": "02_Prop_11x11_Bushing_8to6mm.stl",
+      "stl_path": "c:\\krti\\propeller_11x11\\stl\\02_Prop_11x11_Bushing_8to6mm.stl",
+      "bed_dims_mm": [
+        12.0,
+        12.0,
+        16.2
+      ],
+      "volume_cm3": 0.42,
+      "fits_ender_220x220x250": true,
+      "triangles": 4072,
+      "degenerate": 0,
+      "unpaired_edges": 0,
+      "watertight": true
+    },
+    {
+      "stl_file": "03_Prop_11x11_2Blade_AxisAligned.stl",
+      "stl_path": "c:\\krti\\propeller_11x11\\stl\\03_Prop_11x11_2Blade_AxisAligned.stl",
+      "bed_dims_mm": [
+        279.36,
+        28.0,
+        18.14
+      ],
+      "volume_cm3": 24.24,
+      "fits_ender_220x220x250": false,
+      "triangles": 62402,
+      "degenerate": 0,
+      "unpaired_edges": 0,
+      "watertight": true
+    }
+  ],
+  "assembly": {
+    "path": "c:\\krti\\propeller_11x11\\cad\\Prop_11x11_Assembly.SLDASM",
+    "rebuild_ok": true,
+    "screenshot": "c:\\krti\\propeller_11x11\\screenshots\\01_Prop_11x11_Studio_Hero.png"
+  },
+  "build_seconds": 112.4
+}

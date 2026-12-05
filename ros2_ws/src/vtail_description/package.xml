@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>vtail_description</name>
+  <version>1.0.0</version>
+  <description>3D CAD URDF/SDF model and Gazebo/RViz2 assets for KRTI 1.40m V-Tail Racing UAV</description>
+  <maintainer email="faisal@uho.ac.id">Faisal Fardani</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>joint_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

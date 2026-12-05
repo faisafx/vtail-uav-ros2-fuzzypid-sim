@@ -1,0 +1,125 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /Global Options1
+        - /FuzzyPID_VTail1
+        - /ClassicPID_Ghost1
+        - /FuzzyPID_Path1
+        - /ClassicPID_Path1
+        - /Telemetry_Markers1
+      Splitter Ratio: 0.45
+    Tree Height: 540
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.35
+      Cell Size: 200
+      Class: rviz_default_plugins/Grid
+      Color: 120; 130; 145
+      Enabled: true
+      Name: WorldGrid_20km
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Plane: XY
+      Plane Cell Count: 100
+      Reference Frame: world
+    - Alpha: 0.65
+      Cell Size: 15
+      Class: rviz_default_plugins/Grid
+      Color: 165; 175; 190
+      Enabled: true
+      Name: LocalGroundGrid
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Plane: XY
+      Plane Cell Count: 40
+      Reference Frame: vehicle_ground
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Frame Timeout: 15
+      Frames:
+        All Enabled: false
+        base_link:
+          Value: true
+        left_ruddervator_link:
+          Value: true
+        right_ruddervator_link:
+          Value: true
+        world:
+          Value: true
+      Marker Scale: 0.35
+      Name: TF_Frames
+      Show Arrows: false
+      Show Axes: true
+      Show Names: false
+    - Alpha: 1.0
+      Class: rviz_default_plugins/RobotModel
+      Description Topic:
+        Value: /robot_description
+      Enabled: true
+      Name: FuzzyPID_VTail
+      TF Prefix: ""
+      Visual Enabled: true
+    - Alpha: 0.6
+      Class: rviz_default_plugins/RobotModel
+      Description Topic:
+        Value: /classic/robot_description
+      Enabled: true
+      Name: ClassicPID_Ghost
+      TF Prefix: ""
+      Visual Enabled: true
+    - Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 0; 180; 255
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.05
+      Name: FuzzyPID_Path
+      Topic:
+        Value: /vtail/path
+    - Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 255; 60; 60
+      Enabled: true
+      Line Style: Lines
+      Line Width: 0.04
+      Name: ClassicPID_Path
+      Topic:
+        Value: /classic/path
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Telemetry_Markers
+      Topic:
+        Value: /vtail/markers
+  Global Options:
+    Background Color: 24; 32; 46
+    Fixed Frame: world
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/ThirdPersonFollower
+      Distance: 2.55
+      Focal Point:
+        X: 0.1
+        Y: -0.45
+        Z: 0.0
+      Pitch: 0.25
+      Target Frame: base_link
+      Yaw: 2.80
+Window Geometry:
+  Height: 820
+  Width: 1280
+  X: 40
+  Y: 40
